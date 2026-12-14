@@ -1,0 +1,13 @@
+{
+  // Deploys to https://santacon-hunt.wajohack.workers.dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "santacon-hunt",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // One Durable Object per team, named by the team's secret code.
+  "durable_objects": {
+    "bindings": [{ "name": "GAME", "class_name": "Game" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Game"] }]
+}

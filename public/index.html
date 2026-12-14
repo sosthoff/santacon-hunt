@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SantaCon scavenger hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f0,#140b0b);--ink:light-dark(#1d1212,#fbeee6);--red:light-dark(#c8102e,#ff5a6e);--grn:light-dark(#0b6b3a,#4fd08a);--card:light-dark(#fff,#221414);--line:light-dark(#ecdcd0,#3a2424);--gold:#f2b632}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:8px 16px 40px}
+h2{font-size:20px;margin:26px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2 span{font-size:15px;opacity:.75;font-weight:700}
+button,input{font:inherit}
+.btn{font-weight:800;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+.ghost{font-weight:700;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+header{background:var(--red);color:#fff;padding:20px 16px 16px;position:sticky;top:0;z-index:2}
+header>div{max-width:720px;margin:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(32px,8vw,48px)/1.05 'Mountains of Christmas',cursive;margin:0}
+.score{text-align:right;font-weight:800}.score b{font-size:36px;line-height:1;display:block}.score small{opacity:.85}
+.note{font-size:14px;opacity:.8;margin:12px 0 0}
+.err{color:var(--red);font-weight:700;font-size:14px;min-height:1.5em;margin:6px 0 0}
+/* login */
+.login{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;display:grid;gap:12px}
+.login label{display:grid;gap:4px;font-weight:800}
+.login input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.login p{margin:0;font-size:14px;opacity:.75}
+/* board */
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 12px}
+.pl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.pl+.pl{border-top:1px solid var(--line)}
+.nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me .nm{color:var(--red)}
+.track{position:relative;height:22px;background:light-dark(#f6ebe2,#2c1b1b);border-radius:11px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;transition:width .4s}.track .g{background:var(--grn)}.track .r{background:var(--red)}
+.track em{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
+.pv{font-weight:800;min-width:4.2em;text-align:right}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.8;padding-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.empty{padding:14px 0;opacity:.7;margin:0}
+/* teams */
+.team{font-weight:800;opacity:.9;margin:2px 0 0}
+.invite{background:var(--card);border:1px dashed var(--gold);border-radius:14px;padding:14px;margin-top:18px;display:grid;gap:8px}
+.invite b{font-size:15px}.invite p{margin:0;font-size:14px;opacity:.75}
+.invite .row{display:flex;gap:8px;flex-wrap:wrap}
+.invite input{flex:1 1 14em;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.recent{list-style:none;padding:0;margin:0;display:grid;gap:6px;background:none;border:0}
+.recent a{color:var(--red);font-weight:800}
+/* list */
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px;font-weight:800}
+.nice h2{color:var(--grn)}.naughty h2{color:var(--red)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+li label{display:flex;gap:14px;align-items:center;padding:12px 14px;min-height:52px;cursor:pointer}
+.ck{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0;display:grid;place-items:center;cursor:pointer}
+.nice .ck:checked{background:var(--grn);border-color:var(--grn)}.naughty .ck:checked{background:var(--red);border-color:var(--red)}
+.ck:checked::after{content:'';width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.ck:checked+span{text-decoration:line-through;opacity:.55}
+:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><div><h1>SantaCon scavenger hunt</h1><p class="team" id="teamname" hidden></p></div><div class="score" id="scorebox" hidden><b id="pts">0 pts</b><small id="cnt">0 of 25 done</small></div></div></header>
+<main>
+<p class="note">Points are redeemable once per person. 25 pts earns a Xmas bracelet; overall winner gets a prize.</p>
+
+<form class="login" id="start" hidden>
+  <label>Team name<input id="tname" maxlength="40" required placeholder="e.g. The Naughty Elves"></label>
+  <p>Starting a team gives you a private link. Only people you send it to can join and see your scoreboard.</p>
+  <button class="btn">Start a team</button>
+  <div class="err" id="serr"></div>
+  <div id="recentwrap" hidden><p><b>Your teams on this phone</b></p><ul class="recent" id="recent"></ul></div>
+</form>
+
+<div id="teamview" hidden>
+<form class="login" id="login" hidden>
+  <label>Your name<input id="name" maxlength="30" autocomplete="nickname" required placeholder="e.g. Santa Seb"></label>
+  <label>4-digit PIN<input id="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"></label>
+  <p>New name? You're signed up. Coming back? Use the same name and PIN, on any phone.</p>
+  <button class="btn">Join the hunt</button>
+  <div class="err" id="lerr"></div>
+</form>
+
+<div class="invite" id="invite" hidden>
+  <b>Invite your team</b>
+  <p>Anyone with this link can join this team, so only share it with your crew.</p>
+  <div class="row"><input id="link" readonly aria-label="Team link"><button class="btn" type="button" id="share">Copy link</button></div>
+</div>
+
+<h2>Team scoreboard <span id="tcount"></span></h2>
+<div class="board"><div id="board"><p class="empty">No one has joined yet.</p></div>
+<div class="legend"><span><b style="background:var(--grn)"></b>Nice points</span><span><b style="background:var(--red)"></b>Naughty points</span><span><b style="background:var(--gold)"></b>25 pts bracelet</span></div></div>
+
+<div id="game" hidden>
+  <div class="who"><span id="whoami"></span><button class="ghost" id="logout">Sign out</button></div>
+  <div class="err" id="gerr"></div>
+  <section class="nice"><h2>Nice list <span id="n5"></span></h2><ul id="nice"></ul></section>
+  <section class="naughty"><h2>Naughty list <span id="n10"></span></h2><ul id="naughty"></ul></section>
+  <button class="ghost" id="reset" style="margin-top:28px">Clear my checks</button>
+</div>
+</div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items, me = null, checks = {}, lastBoard = [];
+// The team code lives in the link's #fragment, so it never shows up in server logs or referrers.
+const team = /^[a-z0-9]{12}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : null;
+const base = '/api/t/' + team;
+addEventListener('hashchange', () => location.reload());
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), { status: r.status });
+  return j;
+}
+
+// teams this phone has opened, so "/" can take you back to them
+const recent = () => { try { return JSON.parse(localStorage.getItem('teams')) || []; } catch { return []; } };
+function remember(code, name) {
+  const list = [{ code, name }, ...recent().filter(t => t.code !== code)].slice(0, 5);
+  try { localStorage.setItem('teams', JSON.stringify(list)); } catch {}
+}
+function forget(code) { try { localStorage.setItem('teams', JSON.stringify(recent().filter(t => t.code !== code))); } catch {} }
+
+function paintList() {
+  const row = (t, id) => `<li><label><input class="ck" type="checkbox" id="${id}" ${checks[id] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`;
+  $('nice').innerHTML = items.nice.map((t, i) => row(t, 'n' + i)).join('');
+  $('naughty').innerHTML = items.naughty.map((t, i) => row(t, 'x' + i)).join('');
+  paintScore();
+}
+function paintScore() {
+  let g = 0, r = 0;
+  for (const k in checks) if (checks[k]) k[0] === 'n' ? g++ : r++;
+  $('pts').textContent = (g * 5 + r * 10) + ' pts';
+  $('cnt').textContent = (g + r) + ' of ' + (items.nice.length + items.naughty.length) + ' done';
+  $('n5').textContent = `${g}/${items.nice.length} · 5 pts each`;
+  $('n10').textContent = `${r}/${items.naughty.length} · 10 pts each`;
+}
+function paintBoard(list) {
+  lastBoard = list;
+  $('tcount').textContent = list.length ? list.length + (list.length == 1 ? ' player' : ' players') : '';
+  if (!list.length) { $('board').innerHTML = '<p class="empty">No one has joined yet.</p>'; return; }
+  const max = Math.max(50, list[0].total);
+  $('board').innerHTML = list.map((p, i) => {
+    const mine = me && p.name.toLowerCase() === me.toLowerCase();
+    return `<div class="pl${mine ? ' me' : ''}"><span class="nm">${i == 0 && p.total > 0 ? '★ ' : ''}${esc(p.name)}${mine ? ' (you)' : ''}</span><span class="track"><i class="g" style="width:${p.nice / max * 100}%"></i><i class="r" style="width:${p.naughty / max * 100}%"></i><em style="left:${25 / max * 100}%"></em></span><span class="pv">${p.total} pts</span></div>`;
+  }).join('');
+}
+function showGame(name, c) {
+  me = name; checks = c || {};
+  $('login').hidden = true; $('game').hidden = false; $('scorebox').hidden = false; $('invite').hidden = false;
+  $('whoami').textContent = 'Playing as ' + name;
+  paintList(); paintBoard(lastBoard); refresh();
+}
+function showLogin() {
+  me = null; checks = {};
+  $('login').hidden = false; $('game').hidden = true; $('scorebox').hidden = true; $('invite').hidden = true;
+  paintBoard(lastBoard);
+}
+function showStart(msg) {
+  $('teamview').hidden = true; $('start').hidden = false; $('serr').textContent = msg || '';
+  const list = recent();
+  $('recentwrap').hidden = !list.length;
+  $('recent').innerHTML = list.map(t => `<li><a href="#${esc(t.code)}">${esc(t.name)}</a></li>`).join('');
+}
+
+$('start').addEventListener('submit', async e => {
+  e.preventDefault(); $('serr').textContent = '';
+  try { const r = await api('/api/new', { name: $('tname').value }); remember(r.code, r.name); location.hash = r.code; }
+  catch (err) { $('serr').textContent = err.message; }
+});
+$('share').addEventListener('click', async () => {
+  const url = $('link').value;
+  if (navigator.share) { try { await navigator.share({ title: 'Join our SantaCon hunt team', url }); } catch {} return; }
+  try { await navigator.clipboard.writeText(url); } catch { $('link').select(); document.execCommand('copy'); }
+  $('share').textContent = 'Copied!'; setTimeout(() => ($('share').textContent = 'Copy link'), 2000);
+});
+$('login').addEventListener('submit', async e => {
+  e.preventDefault(); $('lerr').textContent = '';
+  try { const r = await api(base + '/join', { name: $('name').value, pin: $('pin').value }); showGame(r.name, r.checks); }
+  catch (err) { $('lerr').textContent = err.message; }
+});
+$('logout').addEventListener('click', async () => { try { await api(base + '/logout', {}); } catch {} showLogin(); });
+$('game').addEventListener('change', async e => {
+  const b = e.target; if (!b.classList.contains('ck')) return;
+  checks[b.id] = b.checked; paintScore(); $('gerr').textContent = '';
+  try { checks = (await api(base + '/check', { id: b.id, on: b.checked })).checks; refresh(); }
+  catch (err) { if (err.status === 401) return showLogin(); b.checked = !b.checked; checks[b.id] = b.checked; paintScore(); $('gerr').textContent = 'Couldn’t save that. Check your connection.'; }
+});
+$('reset').addEventListener('click', async () => {
+  if (!window.confirm('Clear all your checks?')) return;
+  try { checks = (await api(base + '/reset', {})).checks; paintList(); refresh(); } catch (err) { $('gerr').textContent = err.message; }
+});
+
+async function refresh() { try { paintBoard(await api(base + '/board')); } catch {} }
+function live() {
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+
+(async () => {
+  items = await (await fetch('/items.json')).json();
+  if (!team) return showStart(location.hash.length > 1 ? 'That team link looks incomplete. Ask for it again.' : '');
+  let cfg;
+  try { cfg = await api(base + '/config'); }
+  catch (err) { if (err.status === 404) forget(team); return showStart(err.message); }
+  remember(team, cfg.name);
+  document.title = cfg.name + ' · SantaCon scavenger hunt';
+  $('teamname').textContent = 'Team ' + cfg.name; $('teamname').hidden = false;
+  $('link').value = location.origin + '/#' + team;
+  if (!navigator.share) $('share').textContent = 'Copy link'; else $('share').textContent = 'Share link';
+  $('teamview').hidden = false;
+  try { const r = await api(base + '/me'); showGame(r.name, r.checks); } catch { showLogin(); }
+  live();
+})();
+}
+</script>
+</body></html>

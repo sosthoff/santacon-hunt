@@ -1,0 +1,12 @@
+{
+  "name": "santacon-hunt",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Multiplayer SantaCon scavenger hunt with a live team scoreboard",
+  "scripts": {
+    "deploy": "npx wrangler deploy",
+    "dev": "npx wrangler dev",
+    "start:local": "node server.js"
+  },
+  "engines": { "node": ">=18" }
+}
